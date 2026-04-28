@@ -51,7 +51,7 @@ export default function BookPage() {
     const res  = await fetch('/api/appointments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ doctorId, ...form, datetime: selected, visitType }),
+      body: JSON.stringify({ doctorId, ...form, date, time: selected.split('T')[1], visitType }),
     })
     const data = await res.json()
     if (!res.ok) { setError(data.error); setSubmitting(false); return }
@@ -126,3 +126,4 @@ export default function BookPage() {
     </div>
   )
 }
+

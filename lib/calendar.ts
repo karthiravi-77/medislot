@@ -45,3 +45,37 @@ function generateFreeSlots(busy: any[], date: string) {
 function getMockSlots(date: string) {
   return ['09:00', '09:30', '10:00', '11:00', '14:00', '15:30', '16:00'];
 }
+
+export async function createEvent(calendarId: string, event: {
+  summary: string
+  description?: string
+  start: string
+  end: string
+}) {
+  try {
+    const auth = new google.auth.GoogleAuth({
+      credentials: {
+        client_email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+        private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+      },
+      scopes: ['https://www.googleapis.com/auth/calendar'],
+    });
+
+    const calendar = google.calendar({ version: 'v3', auth });
+
+    const resp = await calendar.events.insert({
+      calendarId,
+      requestBody: {
+        summary: event.summary,
+        description: event.description,
+        start: { dateTime: event.start },
+        end: { dateTime: event.end },
+      },
+    });
+
+    return resp.data;
+  } catch (error) {
+    console.error('createEvent error:', error);
+    return null;
+  }
+}
