@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getDoctorById } from '@/lib/doctors'
+import { createAppointment } from '@/lib/calendar'
+import { sendBookingConfirmation } from '@/lib/email'
+import { saveBooking } from '@/lib/store'
+import { BookingPayload, Booking } from '@/lib/types'
+
+export async function POST(req: NextRequest) {
+  try {
+    const body: BookingPayload = await req.json()
+    const { doctorId, patientName, patientEmail,
+            patientPhone, datetime, reason, visitType } = body
+
+    // Validate all required fields
+    if (!doctorId||!patientName||!patientEmail||!patientPhone||!datetime||!reason||!visitType)
+      return NextResponse.json({ error: 'All fields required' }, { status: 400 })
+
+    const doctor = getDoctorById(doctorId)
+    if (!doctor) return NextResponse.json({ error: 'Doctor not found' }, { status: 404 })
+
+    // Generate unique booking ID
+    const bookingId = `MS-${Date.now().toString(36).toUpperCase()}`
+
+    // Step 1: Create Google Calendar event (Service Account → karthigeneralmail@gmail.com)
+    const googleEventId = await createAppointment({
+      calendarId: doctor.calendarId,
+      patientName, patientEmail, datetime, reason,
+      doctorName: doctor.name, visitType,
+    })
+
+    // Step 2: Save to in-memory store
+    const booking: Booking = {
+      bookingId, doctorId, doctorName: doctor.name,
+      specialty: doctor.specialty, sdgTarget: doctor.sdgTarget,
+      patientName, patientEmail, patientPhone,
+      datetime, reason, visitType,
+      status: 'Scheduled',
+      googleEventId: googleEventId ?? undefined,
+      createdAt: new Date().toISOString(),
+    }
+    saveBooking(booking)
+
+    // Step 3: Send confirmation email via Resend
+    await sendBookingConfirmation({
+      bookingId, doctorName: doctor.name,
+      datetime, patientName, patientEmail, visitType,
+    })
+
+    return NextResponse.json({ success: true, bookingId,
+      doctorName: doctor.name, datetime, patientName, patientEmail, visitType })
+  } catch (err) {
+    console.error('[/api/appointments POST]', err)
+    return NextResponse.json({ error: 'Booking failed. Try again.' }, { status: 500 })
+  }
+}
