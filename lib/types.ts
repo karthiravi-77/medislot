@@ -28,17 +28,19 @@ export type AppointmentStatus = 'Scheduled' | 'CheckedIn' | 'WithDoctor' | 'Comp
 
 export type Booking = {
   bookingId: string
-  doctorName: string
   doctorId: string
+  doctorName: string
+  specialty: string
+  sdgTarget: string
   patientName: string
   patientEmail: string
   patientPhone?: string
   datetime: string
   reason: string
-  status: AppointmentStatus
   visitType: VisitType
-  specialty: string
-  sdgTarget: string
+  status: AppointmentStatus
+  googleEventId?: string
+  createdAt: string
 }
 
 export type BookingConfirmation = {
