@@ -36,13 +36,13 @@ export async function POST(req: NextRequest) {
 
     const bookingId = `MS-${Date.now().toString(36).toUpperCase()}`
 
-    const googleEventId = await createAppointment({
-      calendarId:  doctor.calendarId,
+    const googleEventId = await createAppointment(doctor.calendarId, {
       summary: `MediSlot: ${patientName} with Dr. ${doctor.name}`,
       description: `Reason: ${reason}\nPhone: ${patientPhone}\nBooking via MediSlot`,
       start: datetime,
       end: new Date(new Date(datetime).getTime() + 30 * 60000).toISOString(),
     })
+
 
     const booking: Booking = {
       bookingId, doctorId,
@@ -77,4 +77,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Booking failed. Try again.' }, { status: 500 })
   }
 }
-

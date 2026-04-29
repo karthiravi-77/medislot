@@ -10,14 +10,16 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
+    "framer-motion": "^12.38.0",
+    "googleapis": "^140.0.1",
+    "lucide-react": "^0.383.0",
     "next": "14.2.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "googleapis": "^140.0.1",
-    "resend": "^3.2.0",
-    "date-fns": "^3.6.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.383.0"
+    "recharts": "^3.8.1",
+    "resend": "^3.2.0"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -28,7 +30,12 @@
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   },
-  "keywords": ["sdg3","healthcare","appointment","well-being","un-sdg"],
+  "keywords": [
+    "sdg3",
+    "healthcare",
+    "appointment",
+    "well-being",
+    "un-sdg"
+  ],
   "license": "MIT"
 }
-
